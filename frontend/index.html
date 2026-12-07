@@ -48,7 +48,8 @@
         }
 
         .mode-selection, .difficulty-selection {
-            display: none;
+            display: flex;
+            justify-content: center;
             margin-bottom: 20px;
         }
 
@@ -89,6 +90,8 @@
 
         .reset-btn {
             background: #ff6b6b;
+            display: block;
+            margin: 0 auto;
         }
 
         .reset-btn:hover {
@@ -124,11 +127,11 @@
             transform: scale(1.05);
         }
 
-        .cell:o {
+        .cell.o {
             color: #764ba2;
         }
 
-        .cell:x {
+        .cell.x {
             color: #667eea;
         }
 
@@ -142,7 +145,7 @@
             text-align: center;
             padding: 15px;
             border-radius: 8px;
-            margin-bottom: 20px;
+            margin-top: 20px;
             font-weight: 500;
         }
 
@@ -162,7 +165,7 @@
         }
 
         .hidden {
-            display: none;
+            display: none !important;
         }
 
         .status-bar {
@@ -213,7 +216,7 @@
             </div>
         </div>
 
-        <div id="difficultySelection" class="difficulty-selection">
+        <div id="difficultySelection" class="difficulty-selection hidden">
             <div class="btn-group">
                 <button class="difficulty-btn" onclick="startAIMode('easy')">Easy</button>
                 <button class="difficulty-btn" onclick="startAIMode('medium')">Medium</button>
@@ -243,11 +246,11 @@
         let currentGame = null;
         let gameMode = null; // 'offline' or 'ai'
         let aiDifficulty = null;
-        const API_URL = 'http://localhost:8080';
+        const API_URL = 'https://tictactoe-java-8od2.onrender.com';
 
         // Show mode selection
         function showModeSelection() {
-            document.getElementById('modeSelection').style.display = 'flex';
+            document.getElementById('modeSelection').classList.remove('hidden');
             document.getElementById('difficultySelection').classList.add('hidden');
             document.getElementById('gameBoard').classList.add('hidden');
             document.getElementById('status').textContent = 'Choose Game Mode';
@@ -292,7 +295,7 @@
                 document.getElementById('message').className = 'message default';
                 document.getElementById('message').textContent = '';
             } catch (error) {
-                alert('Could not connect to server. Please start the Java backend first.');
+                alert('Could not connect to server. If using Render free tier, wait 30 seconds for it to wake up and try again.');
                 showModeSelection();
             }
         }
@@ -306,9 +309,9 @@
                 const value = currentGame.board[row][col];
                 cell.textContent = value;
                 cell.classList.remove('x', 'o', 'disabled');
-                if (value === 'x') cell.classList.add('x');
-                if (value === 'o') cell.classList.add('o');
-                if (!currentGame.gameOver) {
+                if (value.toUpperCase() === 'X') cell.classList.add('x');
+                if (value.toUpperCase() === 'O') cell.classList.add('o');
+                if (currentGame.gameOver || value !== ' ') {
                     cell.classList.add('disabled');
                 }
             });
@@ -336,7 +339,6 @@
 
             const row = Math.floor(position / 3);
             const col = position % 3;
-            const cell = document.querySelector(`.cell[data-pos="${position}"]`);
             const value = currentGame.board[row][col];
 
             // Check if move is valid for current player
