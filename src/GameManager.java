@@ -13,6 +13,13 @@ public class GameManager {
         if (currentGame == null) {
             throw new RuntimeException("No active game. Start a new game first.");
         }
+        if (position < 0 || position > 8) {
+            throw new RuntimeException("Invalid position. Must be between 0 and 8.");
+        }
+        if (player != ' ' && player != currentGame.getCurrentPlayer()) {
+            throw new RuntimeException("It is not player " + player + "'s turn.");
+        }
+
         int row = position / 3;
         int col = position % 3;
         if (!currentGame.makeMove(row, col)) {
@@ -29,7 +36,8 @@ public class GameManager {
             throw new RuntimeException("Game is already over");
         }
 
-        int[] move = selectAIMove(difficulty.toLowerCase());
+        String level = (difficulty == null) ? "hard" : difficulty.toLowerCase();
+        int[] move = selectAIMove(level);
         if (move != null) {
             currentGame.makeMove(move[0], move[1]);
         }
@@ -51,6 +59,9 @@ public class GameManager {
     // Easy: Random move
     private int[] getEasyMove() {
         List<int[]> empty = currentGame.getEmptyCells();
+        if (empty.isEmpty()) {
+            return null;
+        }
         return empty.get(random.nextInt(empty.size()));
     }
 
@@ -126,8 +137,6 @@ public class GameManager {
     }
 
     private char checkResult(Game game) {
-        char player = game.getCurrentPlayer() == 'X' ? 'O' : 'X';
-
         // Check rows
         for (int i = 0; i < 3; i++) {
             if (game.getCell(i, 0) != ' ' &&

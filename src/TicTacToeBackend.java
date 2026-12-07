@@ -1,7 +1,8 @@
+import com.sun.net.httpserver.HttpExchange;
+import com.sun.net.httpserver.HttpServer;
 import java.io.*;
 import java.net.*;
 import java.nio.charset.StandardCharsets;
-import java.util.*;
 
 public class TicTacToeBackend {
     private static final int PORT = 8080;
@@ -73,26 +74,28 @@ public class TicTacToeBackend {
     }
 
     private static String readRequestBody(HttpExchange exchange) throws IOException {
-        InputStream is = exchange.getRequestBody();
-        return new String(is.readAllBytes(), StandardCharsets.UTF_8);
+        try (InputStream is = exchange.getRequestBody()) {
+            return new String(is.readAllBytes(), StandardCharsets.UTF_8);
+        }
     }
 
     private static void sendJsonResponse(HttpExchange exchange, String json) throws IOException {
         byte[] response = json.getBytes(StandardCharsets.UTF_8);
         exchange.getResponseHeaders().set("Content-Type", "application/json");
         exchange.sendResponseHeaders(200, response.length);
-        OutputStream os = exchange.getResponseBody();
-        os.write(response);
-        os.close();
+        try (OutputStream os = exchange.getResponseBody()) {
+            os.write(response);
+        }
     }
 
     private static void sendErrorResponse(HttpExchange exchange, int code, String message) throws IOException {
-        String json = "{\"error\": \"" + message + "\"}";
+        String safeMessage = (message == null) ? "Unknown error" : message.replace("\"", "\\\"");
+        String json = "{\"error\": \"" + safeMessage + "\"}";
         byte[] response = json.getBytes(StandardCharsets.UTF_8);
         exchange.getResponseHeaders().set("Content-Type", "application/json");
         exchange.sendResponseHeaders(code, response.length);
-        OutputStream os = exchange.getResponseBody();
-        os.write(response);
-        os.close();
+        try (OutputStream os = exchange.getResponseBody()) {
+            os.write(response);
+        }
     }
 }
