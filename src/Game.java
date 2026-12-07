@@ -1,3 +1,6 @@
+import java.util.ArrayList;
+import java.util.List;
+
 public class Game {
     private char[][] board;
     private char currentPlayer;
@@ -32,7 +35,7 @@ public class Game {
         }
 
         board[row][col] = player;
-        if (!gameOver) movesMade++;
+        movesMade++;
 
         if (checkWin(player)) {
             gameOver = true;
@@ -41,7 +44,7 @@ public class Game {
             gameOver = true;
             winner = 'D'; // Draw
         } else {
-            currentPlayer = currentPlayer == 'X' ? 'O' : 'X';
+            currentPlayer = (player == 'X') ? 'O' : 'X';
         }
         return true;
     }
